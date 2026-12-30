@@ -1,0 +1,55 @@
+# Skovento
+
+Skovento’s Ahmedabad agency homepage runs on Next.js App Router, TypeScript and Node SQLite. The supplied Word document and the original HTML, CSS and JavaScript remain in the repository for reference. Next.js serves the new homepage at `/` and redirects the original HTML URLs.
+
+## Local setup
+
+Use Node.js 22.13 or newer with npm. Node 24 is recommended.
+
+```sh
+npm ci
+npm run setup
+npm run dev
+```
+
+Open [the homepage](http://localhost:3000) and [the lead dashboard](http://localhost:3000/admin). The setup script generates a random `ADMIN_PASSWORD` in the ignored `.env.local` file and leaves existing files intact. If you manage your own environment, set a strong random password of at least 16 characters. Restart after changing it. Changing the password invalidates existing sessions.
+
+## Production
+
+```sh
+npm run build
+npm start
+```
+
+- Use a Node server with a writable persistent disk. Assign `SKOVENTO_DB_PATH` to a private persistent location outside the web root. The default is `data/skovento.sqlite`. Back it up with a SQLite-aware tool and restrict filesystem access to the application account. An ephemeral serverless filesystem will lose enquiries. For multiple servers use a shared managed database with a corresponding storage adapter.
+- Set a separate production `ADMIN_PASSWORD` in the host’s secret manager. Keep the service behind HTTPS and forward the original host header.
+- A reverse proxy can set and overwrite `X-Real-IP` for each request. Set `TRUST_PROXY=1` only if that proxy is the sole entry point and replaces any client-supplied value. Otherwise login and enquiry limits are shared across clients.
+- Set `SITE_URL` before building if the public origin differs from `https://www.skovento.com`. The sitemap, canonical links, social preview, JSON-LD and machine-readable summary use this origin.
+- Check the displayed phone number, proposal terms and privacy practices before launch. Review leads at `/admin`. Calls and WhatsApp links open the relevant app and do not create leads. Only successful form submissions are saved. No external email or CRM service is required.
+
+## Content and discovery
+
+Edit the shared services, FAQ answers, lead categories and contact details in `lib/content.ts`. The page layout lives in `app/page.tsx` and styling in `app/globals.css`. Also update `public/offline.html` when the phone number changes. The public site includes an Open Graph preview, page metadata, a local business and services graph, FAQ markup, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The summary is a supplemental discovery aid. Search inclusion, rich results and AI citations depend on external platforms.
+
+## Identity and motion
+
+The selected SV Fold mark lives at `public/sv-fold.svg`. The six logo studies and the wordmark are in `design/`. Manrope is served locally. The header uses the same paths inline in `app/Brand.tsx`.
+
+The 3D story uses Three.js for geometry and reflective materials in `app/art/scene.ts` and GSAP ScrollTrigger in `app/art/motion-engine.ts`. One renderer follows the active illustration. The control in the bottom right of the hero pauses the animations and remembers the preference in that browser. Reduced motion and data saver settings start with the WebP posters. The page content, service links and answers render on the server.
+
+After editing geometry, run `node scripts/art.mjs` with WebGL2-capable Chrome installed to render new transparent posters. Then run `node scripts/identity.mjs` to refresh the social preview and app icons. Rebuild after changing the public assets.
+
+## Phone installation
+
+Open the deployed HTTPS site and use **Install app** in the footer. On iPhone use Safari’s Share menu and **Add to Home Screen**. On Android use Chrome’s install option. The service worker provides an offline contact screen. It does not cache leads or admin pages. An internet connection is required to submit a form or use the dashboard. Bump the cache version in `public/sw.js` when changing the offline assets.
+
+## QA
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm test
+```
+
+Playwright uses installed Chrome by default. Set `CHROME_CHANNEL` to another installed Chromium channel if necessary. The test process starts its own local production server on port 3190, or the value of `QA_PORT`, and generates separate credentials and a SQLite file under the ignored `qa-output/` directory. Screenshots are written there as well.
