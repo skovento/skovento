@@ -1,9 +1,11 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { goals, statuses } from "@/lib/content";
+import { recipients, sendLead, sendTest } from "@/lib/mail";
 import { db, limited, isAdmin, startSession, endSession } from "@/lib/store";
 
 const enquiry = z.object({
@@ -20,23 +22,55 @@ const enquiry = z.object({
   website: z.literal(""),
 });
 
+const busy = "Too many requests. Try again in 10 minutes or call us.";
+
+// Limits email while the database, which normally counts requests, is unavailable.
+let recent: number[] = [];
+function flooded() {
+  const now = Date.now();
+  recent = recent.filter((time) => time > now - 600000);
+  return recent.push(now) > 30;
+}
+
 export async function sendEnquiry(form: FormData) {
   const result = enquiry.safeParse(Object.fromEntries(form));
   if (!result.success)
     return "Check your name and enter a phone number with 7 to 15 digits.";
+  const { name, phone, business, goal, details } = result.data;
+  const lead = { name, phone, business, goal, details, created: Date.now() };
   try {
-    if (await limited("submit"))
-      return "Too many requests. Try again in 10 minutes or call us.";
-    const { name, phone, business, goal, details } = result.data;
+    if (await limited("submit")) return busy;
     db()
       .prepare(
         "INSERT INTO leads (name,phone,business,goal,details,created) VALUES (?,?,?,?,?,?)",
       )
-      .run(name, phone, business, goal, details, Date.now());
-    return "";
-  } catch {
-    return "We couldn’t save your enquiry. Please try again or contact us by phone.";
+      .run(name, phone, business, goal, details, lead.created);
+  } catch (error) {
+    // Without working storage, the email is the only copy. Wait for it to be accepted.
+    console.error("Enquiry was not saved:", error);
+    if (flooded()) return busy;
+    try {
+      await sendLead(lead, false);
+      return "";
+    } catch (error) {
+      console.error("Enquiry email failed:", error);
+      return "We couldn’t save your enquiry. Please try again or contact us by phone.";
+    }
   }
+  // Saved. Send the email after replying, so the visitor does not wait for Gmail.
+  if (recipients().length)
+    after(() =>
+      sendLead(lead, true).catch((error) =>
+        console.error("Enquiry email failed. It is saved in /admin:", error),
+      ),
+    );
+  return "";
+}
+
+/** Sends a test email from the dashboard. */
+export async function testMail() {
+  if (!(await isAdmin())) redirect("/admin");
+  return sendTest();
 }
 
 export async function login(_: string, form: FormData) {

@@ -25,7 +25,11 @@ npm start
 - Set a separate production `ADMIN_PASSWORD` in the host’s secret manager. Keep the service behind HTTPS and forward the original host header.
 - A reverse proxy can set and overwrite `X-Real-IP` for each request. Set `TRUST_PROXY=1` only if that proxy is the sole entry point and replaces any client-supplied value. Otherwise login and enquiry limits are shared across clients.
 - Set `SITE_URL` before building if the public origin differs from `https://www.skovento.com`. The sitemap, canonical links, social preview, JSON-LD and machine-readable summary use this origin.
-- Check the displayed phone number, proposal terms and privacy practices before launch. Review leads at `/admin`. Calls and WhatsApp links open the relevant app and do not create leads. Only successful form submissions are saved. No external email or CRM service is required.
+- Check the displayed phone number, proposal terms and privacy practices before launch. Review leads at `/admin`. Calls and WhatsApp links open the relevant app and do not create leads. Only successful form submissions are saved. Each one is also emailed when `SMTP_PASS` is set.
+
+### Enquiry emails
+
+Set `SMTP_USER`, `SMTP_PASS` and `ENQUIRY_TO` (comma separated) in `.env.local`, and in the host’s environment settings for the live site, then restart. For Gmail, `SMTP_PASS` is an App Password, which needs 2-Step Verification on the sending account. Use `SMTP_HOST` and `SMTP_PORT` for another provider. Sign in at `/admin` and press “Send test email” to check. An enquiry that is saved but not emailed stays in the dashboard and the reason is in the server log. If the database is unavailable, the enquiry is accepted only once the email has been sent.
 
 ## Content and discovery
 

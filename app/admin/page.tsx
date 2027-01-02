@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { LogOut, RefreshCw } from "lucide-react";
 import { db, isAdmin, type Lead } from "@/lib/store";
 import { statuses } from "@/lib/content";
+import { recipients } from "@/lib/mail";
 import { changeStatus, logout } from "../actions";
 import { Brand } from "../Brand";
+import { Alerts } from "./Alerts";
 import { Login } from "./Login";
 import "./admin.css";
 
@@ -75,6 +77,7 @@ export default async function Admin({
           <RefreshCw size={17} /> Refresh
         </a>
       </div>
+      <Alerts to={recipients()} />
       <form className="filters">
         <input
           type="search"

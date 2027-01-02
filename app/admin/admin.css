@@ -100,3 +100,8 @@
     padding: 18px;
   }
 }
+.admin .alerts {
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+  font-size: 16px;
+}
