@@ -13,7 +13,16 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-export const stages = ["fold", "build", "grow", "launch", "finish"] as const;
+export const stages = [
+  "fold",
+  "build",
+  "grow",
+  "launch",
+  "web",
+  "search",
+  "chat",
+  "finish",
+] as const;
 export type Stage = (typeof stages)[number];
 
 // Studio lights, dark flags and floor reflected across the curved bevels.
@@ -199,6 +208,56 @@ export function createArt() {
       i === 1 ? orange : chrome,
     );
   add(launch, new SphereGeometry(9, 32, 24), orange);
+  const knob = new SphereGeometry(2.3, 24, 18);
+  const web = makeDeck("web");
+  add(web, new RoundedBoxGeometry(92, 64, 7, 6, 3.4), chrome);
+  add(web, new RoundedBoxGeometry(92, 13, 9, 6, 3.4), orange, 0, 25.5, 2);
+  for (let i = 0; i < 3; i++) add(web, knob, chrome, -38 + i * 7, 25.5, 7.5);
+  add(web, new RoundedBoxGeometry(36, 32, 6, 5, 2.4), graphite, -22, -8, 8);
+  add(web, new RoundedBoxGeometry(34, 6, 5, 5, 2.2), graphite, 21, 5, 7);
+  add(web, new RoundedBoxGeometry(34, 6, 5, 5, 2.2), graphite, 21, -6, 7);
+  add(web, new RoundedBoxGeometry(23, 9, 7, 5, 3), orange, 15.5, -19.5, 9);
+  const search = makeDeck("search");
+  add(search, new TorusGeometry(29, 5.4, 28, 110), chrome, -11, 11);
+  for (let i = 0; i < 3; i++) {
+    const h = 13 + i * 9;
+    add(
+      search,
+      new RoundedBoxGeometry(9, h, 9, 5, 2.2),
+      i === 2 ? orange : graphite,
+      -24 + i * 13,
+      -5 + h / 2,
+    );
+  }
+  const handle = add(
+    search,
+    new RoundedBoxGeometry(13, 46, 13, 6, 5.5),
+    orange,
+    27,
+    -27,
+  );
+  handle.rotation.z = Math.PI / 4;
+  const chat = makeDeck("chat");
+  const bubble = (mat: Material, dots: Material, flip: 1 | -1) => {
+    const part = new Group();
+    chat.add(part);
+    add(part, new RoundedBoxGeometry(62, 38, 11, 8, 5.4), mat);
+    cut(
+      part,
+      [
+        [50 - 22 * flip, 64],
+        [50 - 4 * flip, 64],
+        [50 - 24 * flip, 82],
+      ],
+      mat,
+      7,
+      1.4,
+    );
+    for (let i = 0; i < 3; i++)
+      add(part, knob, dots, i * 14 - 14, 0, 6).scale.setScalar(1.7);
+  };
+  bubble(chrome, orange, 1);
+  bubble(orange, chrome, -1);
   const unit = new SphereGeometry(1, 44, 32);
   const balls = [
     [-55, 30, 5, 5.8],
@@ -281,6 +340,23 @@ export function createArt() {
         m.rotation.y =
           scroll * (i + 1) * 1.35 + Math.sin(time * 0.9 + i) * 0.32;
         m.rotation.x = 0.12 * i;
+      });
+    }
+    if (stage === "web" || stage === "search" || stage === "chat") {
+      group.rotation.set(
+        0.16 + my * 0.24 + phase * 0.05 + scroll * 0.3,
+        -0.46 + mx * 0.36 + 0.1 * Math.sin(time * 0.63) + scroll * 0.6,
+        0.04 + scroll * 0.1,
+      );
+    }
+    if (stage === "chat") {
+      deck.children.forEach((part, i) => {
+        const side = i ? 1 : -1;
+        part.position.set(
+          side * (13 + scroll * 7),
+          -side * (21 + phase * 1.2),
+          side * (8 + scroll * 14),
+        );
       });
     }
     orbit.rotation.z = scroll * 0.6 + phase * 0.09;

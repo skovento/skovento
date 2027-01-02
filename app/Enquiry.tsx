@@ -29,7 +29,7 @@ export function Enquire({
   );
 }
 
-export function Enquiry() {
+export function Enquiry({ goal: initial = "Help me decide" }: { goal?: Goal }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [pending, start] = useTransition();
@@ -95,7 +95,7 @@ export function Enquiry() {
       </label>
       <label>
         How can we help?
-        <select id="goal" name="goal" defaultValue="Help me decide">
+        <select id="goal" name="goal" defaultValue={initial}>
           {goals.map((goal) => (
             <option key={goal}>{goal}</option>
           ))}

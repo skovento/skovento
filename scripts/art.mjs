@@ -1,8 +1,10 @@
 import { chromium } from "@playwright/test";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import ts from "typescript";
 import sharp from "sharp";
 
+// Pass stage names to render only those posters, e.g. node scripts/art.mjs web chat
+const only = process.argv.slice(2);
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
 });
@@ -27,7 +29,7 @@ try {
     await r.fulfill({ contentType: "application/javascript", body });
   });
   await page.goto("http://art.test/");
-  const posters = await page.evaluate(async () => {
+  const posters = await page.evaluate(async (only) => {
     const { createArt, stages } = await import("/scene.js");
     const { WebGLRenderer } = await import("/build/three.module.js");
     const renderer = new WebGLRenderer({
@@ -38,13 +40,16 @@ try {
     renderer.setSize(1728, 1468);
     const art = createArt(),
       results = {};
-    for (const stage of stages.slice(0, 4)) {
+    for (const stage of stages) {
+      if (stage === "finish" || (only.length && !only.includes(stage)))
+        continue;
       art.pose(stage);
       renderer.render(art.scene, art.camera);
       results[stage] = renderer.domElement.toDataURL().split(",")[1];
     }
     return results;
-  });
+  }, only);
+  await mkdir("qa-output", { recursive: true });
   for (const [name, data] of Object.entries(posters)) {
     const img = sharp(Buffer.from(data, "base64"));
     await img

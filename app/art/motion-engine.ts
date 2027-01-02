@@ -33,25 +33,6 @@ export function start() {
         },
       );
     }
-    gsap.utils.toArray<HTMLElement>(".reveal").forEach((el) => {
-      gsap.from(el, {
-        y: 34,
-        autoAlpha: 0.22,
-        duration: 0.78,
-        ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 96%", once: true },
-      });
-    });
-    gsap.to(".progress", {
-      scaleX: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: "main",
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-      },
-    });
   });
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");

@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import {
   ArrowUpRight,
   ArrowDown,
-  ArrowUp,
   Building2,
   Factory,
   GraduationCap,
   HeartPulse,
-  MessageCircle,
-  Phone,
-  Plus,
   Rocket,
   Store,
   Globe2,
@@ -21,56 +16,33 @@ import {
 import {
   title,
   description,
-  site,
   paths,
   industries,
   serviceGroups,
   proposal,
   steps,
   faq,
-  phone,
-  chat,
 } from "@/lib/content";
-import { Navigation } from "./Navigation";
-import { Enquiry, Enquire } from "./Enquiry";
-import { Install } from "./Install";
-import { Brand } from "./Brand";
+import { pageMetadata } from "@/lib/seo";
+import { Ask } from "./Ask";
+import { Enquire } from "./Enquiry";
+import { Model } from "./Model";
+import { Offers } from "./Offers";
+import { Contact, Faq, Steps } from "./Parts";
+import { Shell } from "./Shell";
+import { Scene, type SceneName } from "./Scene";
 import { Schema } from "./Schema";
+import { Tabs } from "./Tabs";
 import { Motion } from "./art/Motion";
-import type { Stage } from "./art/scene";
 
-export const metadata: Metadata = {
-  alternates: { canonical: site + "/" },
-  openGraph: {
-    title,
-    description,
-    siteName: "Skovento",
-    url: site + "/",
-    type: "website",
-    locale: "en_IN",
-    images: [
-      {
-        url: "/social.png",
-        width: 1200,
-        height: 630,
-        alt: "Skovento. Build it right. Get it found.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: ["/social.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { "max-image-preview": "large", "max-snippet": -1 },
-  },
-};
+export const metadata: Metadata = pageMetadata("/", title, description);
 const icons = [Factory, Store, HeartPulse, Building2, GraduationCap, Rocket];
 const pathIcons = [Globe2, ScanSearch, ChartNoAxesCombined, Blocks];
+const pathScenes: SceneName[] = ["browser", "checks", "rank", "flow"];
+const offerScenes: SceneName[][] = [
+  ["browser", "flow", "phone"],
+  ["rank", "target", "post"],
+];
 const specialties = [
   "Web development",
   "Digital marketing",
@@ -80,22 +52,6 @@ const specialties = [
   "AI automation",
   "Branding",
 ];
-
-function Model({ name }: { name: Stage }) {
-  return (
-    <div className="visual" aria-hidden="true">
-      <div className="model" data-model={name}>
-        <Image
-          src={"/" + (name === "finish" ? "fold" : name) + ".webp"}
-          alt=""
-          fill
-          unoptimized
-          preload={name === "fold"}
-        />
-      </div>
-    </div>
-  );
-}
 
 function Burst() {
   return (
@@ -117,11 +73,7 @@ export default function Home() {
   return (
     <>
       <Schema />
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <Navigation />
-      <main id="main">
+      <Shell>
         <section id="home" className="hero">
           <div className="wrap intro">
             <div className="copy">
@@ -151,7 +103,7 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <Model name="fold" />
+            <Ask />
             <Motion />
             <a className="scrollCue" href="#start">
               <span>
@@ -176,35 +128,42 @@ export default function Home() {
           </div>
         </div>
         <section id="start" className="wrap block">
-          <div className="split">
-            <div className="reveal">
-              <span className="kicker">Your starting point</span>
-              <h2>
-                Where is your business <em>today?</em>
-              </h2>
-              <p>
-                Choose the situation that fits your business. We’ll help you
-                plan what comes next.
-              </p>
-            </div>
-            <div className="pathList">
-              {paths.map((path, i) => {
-                const Icon = pathIcons[i];
-                return (
-                  <article key={path.title} className="reveal">
-                    <span className="symbol">
-                      <Icon />
-                    </span>
+          <div className="lead reveal">
+            <span className="kicker">Your starting point</span>
+            <h2>
+              Where is your business <em>today?</em>
+            </h2>
+            <p>
+              Choose the situation that fits your business. We’ll help you plan
+              what comes next.
+            </p>
+          </div>
+          <Tabs
+            label="Where is your business today?"
+            tabs={paths.map((path, i) => {
+              const Icon = pathIcons[i];
+              return {
+                name: (
+                  <>
+                    <Icon size={20} aria-hidden="true" />
+                    {path.title}
+                  </>
+                ),
+                panel: (
+                  <div className="situation">
                     <div>
                       <h3>{path.title}</h3>
                       <p>{path.text}</p>
-                      <Enquire goal={path.goal}>{path.action}</Enquire>
+                      <Enquire goal={path.goal} className="btn primary">
+                        {path.action}
+                      </Enquire>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
+                    <Scene name={pathScenes[i]} />
+                  </div>
+                ),
+              };
+            })}
+          />
           <div className="note reveal">
             <h3>No website yet? You can still get enquiries.</h3>
             <p>
@@ -218,11 +177,9 @@ export default function Home() {
         <div id="services">
           {serviceGroups.map((group, index) => (
             <section id={group.id} className="service" key={group.id}>
-              <div className="wrap block split">
-                <div className="stage">
-                  <Model name={index === 0 ? "build" : "grow"} />
-                </div>
-                <div className="serviceContent">
+              <Offers
+                model={<Model name={index === 0 ? "build" : "grow"} />}
+                heading={
                   <div className="reveal">
                     <span className="kicker">
                       0{index + 1} / {group.id}
@@ -230,17 +187,20 @@ export default function Home() {
                     <h2>{group.title}</h2>
                     <p>{group.intro}</p>
                   </div>
-                  {group.items.map(([name, text]) => (
-                    <div className="offer reveal" key={name}>
-                      <h3>{name}</h3>
-                      <p>{text}</p>
-                    </div>
-                  ))}
+                }
+                action={
                   <Enquire goal={group.goal} className="btn primary">
                     {group.action}
                   </Enquire>
-                </div>
-              </div>
+                }
+                items={group.items.map(([name, text, path, label], i) => ({
+                  name,
+                  text,
+                  path,
+                  label,
+                  scene: offerScenes[index][i],
+                }))}
+              />
             </section>
           ))}
         </div>
@@ -255,7 +215,7 @@ export default function Home() {
             {industries.map(([name, text], i) => {
               const Icon = icons[i];
               return (
-                <article key={name} className="reveal">
+                <article key={name} className="reveal sheet lit">
                   <Icon size={30} />
                   <h3>{name}</h3>
                   <p>{text}</p>
@@ -292,17 +252,7 @@ export default function Home() {
                   Start in <em>three</em> simple steps.
                 </h2>
               </div>
-              <div className="steps">
-                {steps.map(([title, text], i) => (
-                  <div key={title} className="reveal">
-                    <b>0{i + 1}</b>
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Steps items={steps} />
             </div>
             <Model name="launch" />
           </div>
@@ -316,24 +266,22 @@ export default function Home() {
               </p>
               <Enquire goal="Help me decide">Ask for your proposal</Enquire>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Your proposal</th>
-                  <th>Build projects</th>
-                  <th>Marketing plans</th>
-                </tr>
-              </thead>
-              <tbody>
-                {proposal.map(([name, a, b]) => (
-                  <tr key={name}>
-                    <th scope="row">{name}</th>
-                    <td>{a}</td>
-                    <td>{b}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Tabs
+              label="What your proposal covers"
+              tabs={["Build projects", "Marketing plans"].map((name, i) => ({
+                name,
+                panel: (
+                  <dl className="covers">
+                    {proposal.map(([term, ...details]) => (
+                      <div key={term}>
+                        <dt>{term}</dt>
+                        <dd>{details[i]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ),
+              }))}
+            />
           </div>
           <div className="note reveal">
             <h3>Need support after launch?</h3>
@@ -344,62 +292,16 @@ export default function Home() {
             <Enquire goal="Post-launch support">Ask about support</Enquire>
           </div>
         </section>
-        <section id="faq" className="wrap block split">
-          <div className="reveal">
-            <span className="kicker">FAQs</span>
-            <h2>Straight answers before we start.</h2>
-          </div>
-          <div>
-            {faq.map(([q, a]) => (
-              <details key={q}>
-                <summary>
-                  {q}
-                  <Plus size={22} />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <section id="contact">
-          <div className="wrap block split">
-            <div>
-              <h2>
-                Build it, grow it, <em>or both.</em>
-              </h2>
-              <p>
-                Tell us where you are. We’ll help you choose your next step.
-              </p>
-              <div className="actions">
-                <a href={chat} className="btn ink">
-                  <MessageCircle />
-                  WhatsApp us
-                </a>
-                <a href={"tel:" + phone} className="btn glass">
-                  <Phone />
-                  9104450552
-                </a>
-              </div>
-              <Model name="finish" />
-              <h3>Rooted in Ahmedabad.</h3>
-              <p>
-                Talk directly to our team in Gujarat. We work across India and
-                overseas through calls and online meetings. Your business stays
-                yours.
-              </p>
-            </div>
-            <Enquiry />
-          </div>
-        </section>
-      </main>
-      <footer className="wrap">
-        <Brand />
-        <span>© {new Date().getFullYear()} Skovento · Ahmedabad, India</span>
-        <Install />
-        <a href="#home">
-          Back to top <ArrowUp size={17} />
-        </a>
-      </footer>
+        <Faq title="Straight answers before we start." items={faq} />
+        <Contact
+          title={
+            <>
+              Build it, grow it, <em>or both.</em>
+            </>
+          }
+          text="Tell us where you are. We’ll help you choose your next step."
+        />
+      </Shell>
     </>
   );
 }

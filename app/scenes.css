@@ -1,0 +1,436 @@
+/* Service illustrations: parts enter in order of --i, then one part keeps moving. */
+.scene {
+  --spring: linear(
+    0,
+    0.32 9%,
+    0.84 20%,
+    1.06 29%,
+    1.1 35%,
+    1.03 50%,
+    0.99 64%,
+    1
+  );
+  --wait: calc(var(--i, 0) * 70ms);
+  --fg: #16181c;
+  --paper: #fffffff0;
+  --tone: #c9ced6;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dark .scene,
+#grow .scene {
+  --fg: #f5f6f8;
+  --paper: #ffffff2e;
+  --tone: #ffffff5c;
+}
+.scene * {
+  --wait: calc(var(--i, 0) * 70ms);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* A transform attribute carries its own centre, so it must not get the one above. */
+.scene [transform] {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.scene .pane {
+  fill: var(--paper);
+  stroke: #ffffffb0;
+}
+.scene .solidPane {
+  fill: color-mix(in srgb, var(--paper) 60%, #b9bec8);
+}
+.scene .soft {
+  fill: var(--tone);
+}
+.scene .ink {
+  fill: var(--fg);
+  opacity: 0.72;
+}
+.scene .solid {
+  fill: var(--fg);
+}
+.scene .hot {
+  fill: #ff5410;
+}
+.scene .onHot {
+  fill: #fff;
+}
+.scene .onSolid {
+  fill: color-mix(in srgb, var(--fg) 20%, #8d929c);
+}
+.scene :is(.stroke, .rule, .mark, .packet, .track, .gauge, .bold) {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene .rule,
+.scene .faint {
+  stroke-width: 1.5;
+  opacity: 0.32;
+}
+.scene .mark {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.dark .scene .solid + .mark,
+#grow .scene .solid + .mark {
+  stroke: #16181c;
+}
+.dark .scene .solidPane,
+#grow .scene .solidPane {
+  fill: #44464c;
+}
+.scene .fill {
+  fill: #fff;
+}
+.scene .bold {
+  stroke-width: 6;
+}
+.scene .track,
+.scene .gauge {
+  stroke: var(--tone);
+  stroke-width: 15;
+}
+.scene .gauge {
+  stroke: #ff5410;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0.16;
+  animation: gauge 1.5s var(--spring) backwards;
+}
+.scene .needle {
+  stroke-width: 5;
+  transform-origin: bottom;
+  transform: rotate(58deg);
+  animation: needle 1.5s var(--spring) backwards;
+}
+.scene .packet {
+  stroke: #ff5410;
+  stroke-width: 6;
+  stroke-dasharray: 0.001 2;
+  stroke-width: 9;
+  animation: packet 1.9s 0.7s cubic-bezier(0.6, 0, 0.3, 1) infinite both;
+}
+.scene .late {
+  animation-delay: 1.5s;
+}
+.scene .slow {
+  animation-duration: 3s;
+}
+.scene .dashes {
+  stroke-dasharray: 2 12;
+}
+.scene .pop {
+  animation: pop 0.75s var(--wait) var(--spring) backwards;
+}
+.scene .draw {
+  stroke-dasharray: 1;
+  animation: draw 0.9s var(--wait) ease-out backwards;
+}
+.scene .grow {
+  transform-origin: left;
+  animation: grow 0.6s var(--wait) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.scene .rise,
+.scene .slideIn {
+  animation: rise 0.8s var(--wait) var(--spring) backwards;
+}
+.scene .slideIn {
+  --from: 46px 0;
+}
+.scene .tile {
+  animation: tile 0.9s var(--wait) var(--spring) backwards;
+}
+.scene .tiltLeft {
+  transform: rotate(-9deg);
+}
+.scene .tiltRight {
+  transform: rotate(10deg);
+}
+.scene .cursor {
+  stroke: #fff;
+  stroke-width: 1.5;
+  transform-origin: 0 0;
+  animation: cursor 2.8s 0.7s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+}
+.scene .ripple {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  opacity: 0;
+  animation: ripple 2.8s 0.7s ease-out infinite;
+}
+.scene .beat {
+  animation: beat 1.9s 0.5s ease-in-out infinite;
+}
+.scene .spin {
+  animation: turn 7s linear infinite;
+}
+.scene .orbit {
+  transform-box: view-box;
+  transform-origin: 160px 110px;
+  animation: turn 5s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+}
+.scene .climb {
+  animation: climb 3.6s 0.3s cubic-bezier(0.7, 0, 0.2, 1) infinite backwards;
+}
+.scene .stepDown {
+  transform: translateY(44px);
+  animation: stepDown 3.6s 0.3s cubic-bezier(0.7, 0, 0.2, 1) infinite backwards;
+}
+.scene .caret {
+  animation: blink 1s steps(1) infinite;
+}
+.scene .typing {
+  animation: typing 1.2s calc(0.8s + var(--i) * 0.14s) ease-in-out infinite;
+}
+.scene .float {
+  opacity: 0;
+  animation: float 2.4s calc(0.7s + var(--i) * 0.75s) ease-out infinite;
+}
+.scene .dart {
+  animation: dart 3s 0.35s infinite backwards;
+}
+.scene .drop {
+  transform-origin: bottom;
+  animation: drop 3s 0.35s infinite backwards;
+}
+.scene .playhead {
+  transform: scaleX(0.6);
+  transform-origin: left;
+  animation: grow 5s linear infinite;
+}
+.scene .flag {
+  transform-origin: left;
+  animation: flag 1.5s 0.9s ease-in-out infinite alternate;
+}
+.scene .toCart {
+  opacity: 0;
+  animation: toCart 2.6s 0.9s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 40px);
+  }
+}
+@keyframes tile {
+  from {
+    opacity: 0;
+    transform: translateY(50px) rotate(7deg) scale(0.7);
+  }
+}
+@keyframes gauge {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes needle {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes packet {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes cursor {
+  0% {
+    translate: 62px 54px;
+    opacity: 0;
+  }
+  35%,
+  42% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  47% {
+    scale: 0.8;
+  }
+  54%,
+  85% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    translate: 20px 30px;
+    opacity: 0;
+  }
+}
+@keyframes ripple {
+  0%,
+  45% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  50% {
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes climb {
+  0%,
+  12% {
+    transform: translateY(88px);
+  }
+  45%,
+  90% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(88px);
+  }
+}
+@keyframes stepDown {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  45%,
+  90% {
+    transform: translateY(44px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes typing {
+  30% {
+    transform: translateY(-9px);
+  }
+  60% {
+    transform: none;
+  }
+}
+@keyframes float {
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 1) * 18px), -120px) scale(1.5);
+  }
+}
+@keyframes dart {
+  0% {
+    opacity: 0;
+    transform: translate(110px, -96px);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  26% {
+    transform: rotate(-5deg);
+  }
+  31% {
+    transform: rotate(3deg);
+  }
+  36%,
+  88% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.14, 0.8);
+  }
+  30% {
+    transform: translateY(-14px) scale(0.95, 1.05);
+  }
+  40%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes flag {
+  from {
+    transform: skewY(-7deg) scaleX(0.9);
+  }
+  to {
+    transform: skewY(6deg);
+  }
+}
+@keyframes toCart {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  65% {
+    opacity: 1;
+    transform: translate(112px, -66px) scale(0.5);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translate(112px, -66px) scale(0.1);
+  }
+}

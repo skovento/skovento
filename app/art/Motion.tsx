@@ -30,13 +30,23 @@ export function Motion() {
         disabled ? "Play animations" : "Pause animations",
       );
       if (disabled) return;
-      import("./motion-engine")
-        .then(({ start }) => {
-          if (revision === id) release = start();
-        })
-        .catch(() => {
-          /* Keep the server-rendered posters if WebGL cannot load. */
-        });
+      const jobs = [import("./page-engine")];
+      if (document.querySelector("[data-model]"))
+        jobs.push(import("./motion-engine"));
+      for (const job of jobs)
+        job
+          .then(({ start }) => {
+            if (revision !== id) return;
+            const stop = start();
+            const earlier = release;
+            release = () => {
+              stop();
+              earlier?.();
+            };
+          })
+          .catch(() => {
+            /* Keep the server-rendered page if an effect cannot load. */
+          });
     }
     function toggle() {
       paused = !paused;

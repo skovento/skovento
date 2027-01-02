@@ -29,15 +29,15 @@ npm start
 
 ## Content and discovery
 
-Edit the shared services, FAQ answers, lead categories and contact details in `lib/content.ts`. The page layout lives in `app/page.tsx` and styling in `app/globals.css`. Also update `public/offline.html` when the phone number changes. The public site includes an Open Graph preview, page metadata, a local business and services graph, FAQ markup, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The summary is a supplemental discovery aid. Search inclusion, rich results and AI citations depend on external platforms.
+Edit the shared services, FAQ answers, lead categories and contact details in `lib/content.ts`. The page layout lives in `app/page.tsx` and styling in `app/globals.css`. Glass surfaces, tabs and the floating menu are in `app/glass.css`. The animated service illustrations are in `app/Scene.tsx` and `app/scenes.css`. The questions typed in the homepage search, with their answers and links, are in `lib/questions.ts` and animated by `app/Ask.tsx`. The four service pages are written in `lib/services.ts` and rendered by `app/[service]/page.tsx`. Each section has a `kind` that sets its layout, and an action that selects the matching option in the enquiry form. Case studies live in `lib/case-studies.ts`. Add one entry per real project, with the client’s approval and a source for each result. About and contact copy is in `app/about/page.tsx` and `app/contact/page.tsx`. Also update `public/offline.html` when the phone number changes. The public site includes an Open Graph preview, page metadata, a local business and services graph, FAQ markup, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The summary is a supplemental discovery aid. Search inclusion, rich results and AI citations depend on external platforms.
 
 ## Identity and motion
 
 The selected SV Fold mark lives at `public/sv-fold.svg`. The six logo studies and the wordmark are in `design/`. Manrope is served locally. The header uses the same paths inline in `app/Brand.tsx`.
 
-The 3D story uses Three.js for geometry and reflective materials in `app/art/scene.ts` and GSAP ScrollTrigger in `app/art/motion-engine.ts`. One renderer follows the active illustration. The control in the bottom right of the hero pauses the animations and remembers the preference in that browser. Reduced motion and data saver settings start with the WebP posters. The page content, service links and answers render on the server.
+The 3D story uses Three.js for geometry and reflective materials in `app/art/scene.ts` and GSAP ScrollTrigger in `app/art/motion-engine.ts`. One renderer follows the active illustration. Smooth scrolling (Lenis), heading type and the other scroll effects are in `app/art/page-engine.ts`. The control in the bottom right of the hero pauses the animations and remembers the preference in that browser. Reduced motion and data saver settings start with the WebP posters. The page content, service links and answers render on the server.
 
-After editing geometry, run `node scripts/art.mjs` with WebGL2-capable Chrome installed to render new transparent posters. Then run `node scripts/identity.mjs` to refresh the social preview and app icons. Rebuild after changing the public assets.
+After editing geometry, run `node scripts/art.mjs` with WebGL2-capable Chrome installed to render new transparent posters. Pass stage names, such as `node scripts/art.mjs web chat`, to render only those. Then run `node scripts/identity.mjs` to refresh the social preview and app icons. Rebuild after changing the public assets.
 
 ## Phone installation
 

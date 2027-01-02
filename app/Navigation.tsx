@@ -1,17 +1,48 @@
 "use client";
 
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "./Brand";
+import { Scene, type SceneName } from "./Scene";
+import { useLens } from "./useLens";
 
-export function Navigation() {
+const company = [
+  ["/case-studies", "Case studies"],
+  ["/about", "About us"],
+  ["/contact", "Contact us"],
+];
+
+type MenuService = {
+  slug: string;
+  name: string;
+  hint: string;
+  scene: SceneName;
+};
+
+export function Navigation({ services }: { services: MenuService[] }) {
+  const path = usePathname();
   const [menu, setMenu] = useState(false);
-  const [services, setServices] = useState(false);
+  const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("home");
+  const [preview, setPreview] = useState<SceneName>();
   const header = useRef<HTMLElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** True while the menu is open only because the pointer is over it. */
+  const hovered = useRef(false);
+  const { box, move, home } = useLens<HTMLElement>(
+    ":scope > [aria-current], .dropdown > [aria-current]",
+    path + current,
+  );
+  const shown =
+    preview ??
+    services.find(({ slug }) => path === "/" + slug)?.scene ??
+    services[0].scene;
   function close() {
+    hovered.current = false;
     setMenu(false);
-    setServices(false);
+    setOpen(false);
   }
   useEffect(() => {
     const outside = (event: Event) => {
@@ -49,52 +80,102 @@ export function Navigation() {
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", key);
       window.removeEventListener("scroll", update);
+      clearTimeout(timer.current);
     };
   }, []);
   return (
     <header className="top" ref={header}>
       <div className="wrap navrow">
         <Brand />
-        <nav id="nav" aria-label="Main" className={menu ? "open" : ""}>
-          <a
-            href="#home"
-            aria-current={current === "home" ? "location" : undefined}
+        <nav
+          id="nav"
+          ref={box}
+          aria-label="Main"
+          className={menu ? "open" : ""}
+          onPointerOver={(event) => {
+            const item = (event.target as Element).closest(
+              "#nav > a, .dropdown > button",
+            );
+            if (item && event.pointerType === "mouse") move(item);
+          }}
+          onPointerLeave={home}
+        >
+          <span className="lens" aria-hidden="true" />
+          <Link
+            href="/"
+            aria-current={
+              path === "/" && current === "home" ? "page" : undefined
+            }
             onClick={close}
           >
             Home
-          </a>
-          <div className="dropdown">
+          </Link>
+          <div
+            className="dropdown"
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "mouse") return;
+              clearTimeout(timer.current);
+              if (!open) {
+                hovered.current = true;
+                setOpen(true);
+              }
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "mouse" || !hovered.current) return;
+              timer.current = setTimeout(close, 220);
+            }}
+          >
             <button
-              aria-expanded={services}
-              aria-current={current === "services" ? "location" : undefined}
-              onClick={() => setServices(!services)}
+              aria-expanded={open}
+              aria-current={
+                (path === "/" && current === "services") ||
+                services.some(({ slug }) => path === "/" + slug)
+                  ? "true"
+                  : undefined
+              }
+              onClick={() => {
+                // A click on a menu opened by hover keeps it open.
+                setOpen(hovered.current || !open);
+                hovered.current = false;
+              }}
             >
               Services <ChevronDown size={16} />
             </button>
-            {services && (
+            {open && (
               <div className="links">
-                <a href="#build" onClick={close}>
-                  Development
-                </a>
-                <a href="#grow" onClick={close}>
-                  Digital marketing
-                </a>
+                <div>
+                  {services.map(({ slug, name, hint, scene }) => (
+                    <Link
+                      key={slug}
+                      href={"/" + slug}
+                      aria-current={path === "/" + slug ? "page" : undefined}
+                      onClick={close}
+                      onPointerEnter={() => setPreview(scene)}
+                      onFocus={() => setPreview(scene)}
+                    >
+                      {name}
+                      <small>{hint}</small>
+                    </Link>
+                  ))}
+                  <Link href="/#services" onClick={close}>
+                    All services
+                  </Link>
+                </div>
+                <div className="menuScene" key={shown}>
+                  <Scene name={shown} />
+                </div>
               </div>
             )}
           </div>
-          {[
-            ["industries", "Industries"],
-            ["process", "Our process"],
-            ["faq", "FAQs"],
-          ].map(([id, label]) => (
-            <a
-              href={"#" + id}
-              aria-current={current === id ? "location" : undefined}
+          {company.map(([href, label]) => (
+            <Link
+              href={href}
+              aria-current={path.startsWith(href) ? "page" : undefined}
               onClick={close}
-              key={id}
+              key={href}
             >
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
         <a href="#contact" className="btn ink" onClick={close}>

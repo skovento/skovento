@@ -22,7 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
-      { name: "Free consultation", url: "/#contact" },
+      { name: "Free consultation", url: "/contact" },
       { name: "Lead dashboard", url: "/admin" },
     ],
   };

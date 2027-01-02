@@ -24,9 +24,10 @@ test("mobile and desktop layout, navigation and form choices", async ({
   await page.getByLabel("Open menu").click();
   await page.getByRole("button", { name: "Services" }).click();
   await page
-    .getByRole("link", { name: "Digital marketing", exact: true })
+    .locator("#nav")
+    .getByRole("link", { name: "All services", exact: true })
     .click();
-  await expect(page).toHaveURL(/#grow$/);
+  await expect(page).toHaveURL(/#services$/);
   await page.getByText("Get my marketing plan", { exact: true }).click();
   await expect(page.locator("#goal")).toHaveValue("Digital marketing");
   await page.getByText(faq[0][0]).click();
@@ -66,7 +67,11 @@ test("validated enquiry, protected dashboard, filtering, status and sign-out", a
     .selectOption("Qualified");
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === "POST"),
-    page.getByText("Save").click(),
+    page
+      .getByRole("article")
+      .filter({ hasText: "QA Business Owner" })
+      .getByRole("button", { name: "Save" })
+      .click(),
   ]);
   await page.reload();
   await expect(page.getByLabel("Status for QA Business Owner")).toHaveValue(
@@ -74,7 +79,7 @@ test("validated enquiry, protected dashboard, filtering, status and sign-out", a
   );
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: "qa-output/admin.png" });
-  await page.getByLabel("Filter by status").selectOption("New");
+  await page.getByLabel("Filter by status").selectOption("Won");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("No matching enquiries.")).toBeVisible();
   await page.getByText("Sign out").click();

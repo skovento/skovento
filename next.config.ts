@@ -7,7 +7,40 @@ const config: NextConfig = {
     return [
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/services.html", destination: "/#services", permanent: true },
-      { source: "/contact.html", destination: "/#contact", permanent: true },
+      { source: "/contact.html", destination: "/contact", permanent: true },
+      // Addresses used in the service page documents.
+      {
+        source: "/website-design.html",
+        destination: "/website-development",
+        permanent: true,
+      },
+      {
+        source: "/seo-services.html",
+        destination: "/seo-services",
+        permanent: true,
+      },
+      { source: "/google-ads.html", destination: "/paid-ads", permanent: true },
+      // Temporary: these topics may get pages of their own.
+      {
+        source: "/ai-search-optimization.html",
+        destination: "/seo-services#ai-search",
+        permanent: false,
+      },
+      {
+        source: "/local-seo.html",
+        destination: "/seo-services#local-seo",
+        permanent: false,
+      },
+      {
+        source: "/ecommerce-development.html",
+        destination: "/website-development#website-types",
+        permanent: false,
+      },
+      {
+        source: "/meta-ads.html",
+        destination: "/social-media-marketing#paid-social",
+        permanent: false,
+      },
     ];
   },
   async headers() {

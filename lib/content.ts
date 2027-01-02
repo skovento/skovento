@@ -15,6 +15,7 @@ export const goals = [
   "SEO & local search",
   "AEO & GEO",
   "Google & Meta Ads",
+  "Social media marketing",
   "Digital marketing",
   "Branding & content",
   "Website review",
@@ -72,6 +73,8 @@ export const serviceGroups = [
       [
         "Websites & ecommerce",
         "Show what you do with a clearly designed website or take orders through an online store.",
+        "/website-development",
+        "Website development",
       ],
       [
         "Software & automation",
@@ -94,14 +97,20 @@ export const serviceGroups = [
       [
         "Search & AI visibility",
         "Reach buyers through SEO and local search. Answer engine optimisation (AEO) and generative engine optimisation (GEO) help search and AI systems understand your business.",
+        "/seo-services",
+        "SEO services",
       ],
       [
         "Google & Meta Ads",
         "Reach people searching on Google and collect enquiries on Facebook and Instagram.",
+        "/paid-ads",
+        "Paid ads",
       ],
       [
         "Branding, content & retention",
         "Build a recognisable brand with content writing and social media marketing. Bring customers back with WhatsApp and email campaigns.",
+        "/social-media-marketing",
+        "Social media marketing",
       ],
     ],
   },
