@@ -1,5 +1,6 @@
 "use client";
 
+import { Mail, MailWarning } from "lucide-react";
 import { useActionState } from "react";
 import { testMail } from "../actions";
 
@@ -7,24 +8,28 @@ import { testMail } from "../actions";
 export function Alerts({ to }: { to: string[] }) {
   const [result, action, pending] = useActionState(testMail, null);
   return (
-    <form action={action} className="alerts">
-      <p>
-        {to.length
-          ? "New enquiries are emailed to " + to.join(", ") + "."
-          : "Enquiry emails are off. Add SMTP_PASS in .env.local and restart the website."}
-      </p>
+    <form action={action} className="alerts sheet">
+      {to.length ? <Mail size={22} /> : <MailWarning size={22} />}
+      <div>
+        <h2>{to.length ? "Email alerts are on" : "Email alerts are off"}</h2>
+        <p>
+          {to.length
+            ? to.join(", ")
+            : "Set SMTP_PASS and ENQUIRY_TO in the website’s environment settings, then restart or redeploy."}
+        </p>
+        {result && (
+          <p
+            role={result.ok ? "status" : "alert"}
+            className={result.ok ? "success" : "error"}
+          >
+            {result.text}
+          </p>
+        )}
+      </div>
       {to.length > 0 && (
-        <button className="btn ink" disabled={pending}>
+        <button className="btn glass" disabled={pending}>
           {pending ? "Sending…" : "Send test email"}
         </button>
-      )}
-      {result && (
-        <p
-          role={result.ok ? "status" : "alert"}
-          className={result.ok ? "success" : "error"}
-        >
-          {result.text}
-        </p>
       )}
     </form>
   );

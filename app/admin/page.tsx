@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
-import { LogOut, RefreshCw } from "lucide-react";
-import { db, isAdmin, type Lead } from "@/lib/store";
+import Link from "next/link";
+import {
+  DatabaseZap,
+  Inbox,
+  LogOut,
+  MessageCircle,
+  Phone,
+  RefreshCw,
+} from "lucide-react";
 import { statuses } from "@/lib/content";
 import { recipients } from "@/lib/mail";
-import { changeStatus, logout } from "../actions";
+import { dial, whatsApp } from "@/lib/phone";
+import { adminReady, isAdmin, query, type Lead } from "@/lib/store";
+import { logout } from "../actions";
 import { Brand } from "../Brand";
 import { Alerts } from "./Alerts";
+import { Filters } from "./Filters";
 import { Login } from "./Login";
+import { Status } from "./Status";
 import "./admin.css";
 
 export const metadata: Metadata = {
@@ -15,142 +26,201 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-type Filters = { q?: string; status?: string; page?: string };
+const size = 25;
+type Params = { q?: string; status?: string; page?: string };
 
-export default async function Admin({
-  searchParams,
-}: {
-  searchParams: Promise<Filters>;
-}) {
-  if (!(await isAdmin())) {
-    return (
-      <main className="login">
-        <Brand />
-        {(process.env.ADMIN_PASSWORD?.length || 0) >= 16 ? (
-          <Login />
-        ) : (
-          <p>Admin sign-in is not configured. Check the server setup.</p>
-        )}
-      </main>
-    );
-  }
-  const params = await searchParams;
+async function find(params: Params) {
   const q = String(params.q || "")
     .trim()
     .slice(0, 100);
   const status = statuses.find((value) => value === params.status) || "";
-  const where =
-    "WHERE (?='' OR status=?) AND instr(lower(name||' '||business||' '||phone||' '||goal||' '||details),lower(?))>0";
-  const args = [status, status, q];
-  const total = Number(
-    db()
-      .prepare("SELECT count(*) AS count FROM leads " + where)
-      .get(...args)?.count,
+  const matches =
+    "instr(lower(name||' '||business||' '||phone||' '||goal||' '||details),lower(?))>0";
+  const counts = new Map(
+    (
+      await query<{ status: string; count: number }>(
+        "SELECT status, count(*) AS count FROM leads WHERE " +
+          matches +
+          " GROUP BY status",
+        q,
+      )
+    ).map((row) => [row.status, Number(row.count)]),
   );
-  const pages = Math.max(1, Math.ceil(total / 25));
+  const all = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const total = status ? (counts.get(status) ?? 0) : all;
+  const pages = Math.max(1, Math.ceil(total / size));
   const page = Math.min(
     pages,
     Math.max(1, parseInt(String(params.page), 10) || 1),
   );
-  const link = (n: number) =>
-    "/admin?" + new URLSearchParams({ page: String(n), q, status });
-  const leads = db()
-    .prepare(
-      "SELECT * FROM leads " + where + " ORDER BY id DESC LIMIT 25 OFFSET ?",
-    )
-    .all(...args, (page - 1) * 25) as Lead[];
+  const leads = await query<Lead>(
+    "SELECT * FROM leads WHERE (?='' OR status=?) AND " +
+      matches +
+      " ORDER BY id DESC LIMIT ? OFFSET ?",
+    status,
+    status,
+    q,
+    size,
+    (page - 1) * size,
+  );
+  return { q, status, counts, all, total, pages, page, leads };
+}
+
+function Backdrop() {
+  return (
+    <div className="ambient" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
+export default async function Admin({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  if (!(await isAdmin()))
+    return (
+      <main className="login">
+        <Backdrop />
+        <Brand />
+        <div className="loginCard sheet">
+          {adminReady() ? (
+            <Login />
+          ) : (
+            <>
+              <h1>Sign-in is not set up</h1>
+              <p>
+                Set ADMIN_PASSWORD to at least 16 characters in the website’s
+                environment settings, then restart or redeploy.
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+    );
+
+  const params = await searchParams;
+  const result = await find(params).catch((error) => {
+    console.error("Leads could not be read:", error);
+    return null;
+  });
+  const link = (page: number) =>
+    "/admin?" +
+    new URLSearchParams({
+      q: result!.q,
+      status: result!.status,
+      page: String(page),
+    });
   return (
     <main className="admin wrap">
-      <div className="bar">
+      <Backdrop />
+      <header className="adminBar sheet">
         <Brand />
         <form action={logout}>
-          <button>
-            Sign out <LogOut size={18} />
+          <button className="btn ink">
+            Sign out <LogOut />
           </button>
         </form>
-      </div>
-      <div className="bar">
-        <h1>
-          Leads <span>{total}</span>
-        </h1>
-        <a href={link(page)}>
-          <RefreshCw size={17} /> Refresh
-        </a>
+      </header>
+      <div className="adminTitle">
+        <h1>Leads {result && <span>{result.total}</span>}</h1>
+        {result && (
+          <Link href={link(result.page)} className="btn glass" prefetch={false}>
+            Refresh <RefreshCw />
+          </Link>
+        )}
       </div>
       <Alerts to={recipients()} />
-      <form className="filters">
-        <input
-          type="search"
-          aria-label="Search leads"
-          name="q"
-          placeholder="Search name, phone, service or notes"
-          maxLength={100}
-          defaultValue={q}
-        />
-        <select
-          name="status"
-          aria-label="Filter by status"
-          defaultValue={status}
-        >
-          <option value="">All statuses</option>
-          {statuses.map((s) => (
-            <option key={s}>{s}</option>
+      {!result ? (
+        <section className="empty sheet" role="alert">
+          <DatabaseZap size={34} />
+          <h2>The lead database is not connected</h2>
+          <p>
+            Enquiries cannot be listed here yet. Connect a Turso database so
+            that TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are set for this
+            website, then redeploy. Until then, an enquiry is accepted only if
+            the email alert is sent.
+          </p>
+        </section>
+      ) : (
+        <>
+          <Filters
+            q={result.q}
+            status={result.status}
+            choices={[
+              { value: "", label: "All statuses", count: result.all },
+              ...statuses.map((value) => ({
+                value,
+                label: value,
+                count: result.counts.get(value) ?? 0,
+              })),
+            ]}
+          />
+          {!result.leads.length && (
+            <section className="empty sheet">
+              <Inbox size={34} />
+              <h2>
+                {result.q || result.status
+                  ? "No matching enquiries."
+                  : "New enquiries will appear here."}
+              </h2>
+            </section>
+          )}
+          {result.leads.map((lead) => (
+            <article key={lead.id} className="enquiry sheet">
+              <div>
+                <h2>{lead.name}</h2>
+                {lead.business && <p>{lead.business}</p>}
+                <p className="number">{lead.phone}</p>
+                <div className="reach">
+                  <a href={dial(lead.phone)}>
+                    <Phone size={16} /> Call
+                  </a>
+                  <a
+                    href={whatsApp(lead.phone)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={16} /> WhatsApp
+                  </a>
+                </div>
+              </div>
+              <div>
+                <h3>{lead.goal}</h3>
+                <p className="details">{lead.details || "No details given."}</p>
+                <time dateTime={new Date(lead.created).toISOString()}>
+                  {new Date(lead.created).toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Kolkata",
+                  })}{" "}
+                  IST
+                </time>
+              </div>
+              <Status id={lead.id} name={lead.name} status={lead.status} />
+            </article>
           ))}
-        </select>
-        <button className="btn blue">Search</button>
-        {(q || status) && <a href="/admin">Clear</a>}
-      </form>
-      {!leads.length && (
-        <p className="empty">
-          {q || status
-            ? "No matching enquiries."
-            : "New enquiries will appear here."}
-        </p>
-      )}
-      {leads.map((lead) => (
-        <article key={lead.id}>
-          <div>
-            <h2>{lead.name}</h2>
-            <p>{lead.business}</p>
-            <a href={"tel:" + lead.phone.replace(/[^+0-9]/g, "")}>
-              {lead.phone}
-            </a>
-          </div>
-          <div>
-            <small>
-              {new Date(lead.created).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "Asia/Kolkata",
-              })}{" "}
-              IST
-            </small>
-            <h3>{lead.goal}</h3>
-            <p>{lead.details}</p>
-          </div>
-          <form action={changeStatus}>
-            <input type="hidden" name="id" value={lead.id} />
-            <select
-              aria-label={"Status for " + lead.name}
-              name="status"
-              defaultValue={lead.status}
-            >
-              {statuses.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <button className="btn ink">Save</button>
-          </form>
-        </article>
-      ))}
-      {pages > 1 && (
-        <div className="bar">
-          {page > 1 && <a href={link(page - 1)}>Previous</a>}
-          <span>
-            Page {page} of {pages}
-          </span>
-          {page < pages && <a href={link(page + 1)}>Next</a>}
-        </div>
+          {result.pages > 1 && (
+            <nav className="pages" aria-label="Pages">
+              {result.page > 1 && (
+                <Link className="btn glass" href={link(result.page - 1)}>
+                  Previous
+                </Link>
+              )}
+              <span>
+                Page {result.page} of {result.pages}
+              </span>
+              {result.page < result.pages && (
+                <Link className="btn glass" href={link(result.page + 1)}>
+                  Next
+                </Link>
+              )}
+            </nav>
+          )}
+        </>
       )}
     </main>
   );

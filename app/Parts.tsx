@@ -1,5 +1,5 @@
 import { MessageCircle, Phone, Plus } from "lucide-react";
-import { chat, phone, type Goal } from "@/lib/content";
+import { chat, number, phone, type Goal } from "@/lib/content";
 import type { Pair } from "@/lib/services";
 import { Enquiry } from "./Enquiry";
 import { Model } from "./Model";
@@ -16,7 +16,7 @@ export function ContactLinks() {
       </a>
       <a href={"tel:" + phone} className="btn glass">
         <Phone />
-        9104450552
+        {number}
       </a>
     </div>
   );

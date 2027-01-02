@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { goals, type Goal } from "@/lib/content";
+import { goals, number, type Goal } from "@/lib/content";
 import { sendEnquiry } from "./actions";
 
 export function Enquire({
@@ -59,7 +59,7 @@ export function Enquiry({ goal: initial = "Help me decide" }: { goal?: Goal }) {
     >
       <h3>Book a free consultation</h3>
       <noscript>
-        Please enable JavaScript to send this form, or call 9104450552.
+        Please enable JavaScript to send this form, or call {number}.
         <style>
           {".form button[type=submit], .form button.btn {display:none}"}
         </style>

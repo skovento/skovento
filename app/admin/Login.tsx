@@ -1,23 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { useActionState, useState } from "react";
 import { login } from "../actions";
 
 export function Login() {
   const [error, action, pending] = useActionState(login, "");
+  const [shown, setShown] = useState(false);
   return (
-    <form action={action} className="form">
+    <form action={action}>
       <h1>Admin sign in</h1>
-      <label>
-        Admin password
+      <p>See your enquiries and update their status.</p>
+      <label htmlFor="password">Admin password</label>
+      <div className="secret">
         <input
+          id="password"
           name="password"
           required
-          type="password"
+          type={shown ? "text" : "password"}
           autoComplete="current-password"
         />
-      </label>
+        <button
+          type="button"
+          aria-label={shown ? "Hide password" : "Show password"}
+          onClick={() => setShown(!shown)}
+        >
+          {shown ? <EyeOff size={20} /> : <Eye size={20} />}
+        </button>
+      </div>
       {error && (
         <p role="alert" className="error">
           {error}

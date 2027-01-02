@@ -1,5 +1,8 @@
-export const phone = "+919104450552";
-export const chat = "https://wa.me/919104450552";
+export const phone = "+917096486515";
+/** The phone number as people read it. */
+export const number = "70964 86515";
+export const email = "contact@skovento.com";
+export const chat = "https://wa.me/" + phone.slice(1);
 export const site = new URL(process.env.SITE_URL || "https://www.skovento.com")
   .origin;
 export const title =
@@ -182,7 +185,9 @@ export const faq = [
   ],
   [
     "How do I get a quote?",
-    "Call 9104450552, WhatsApp us or use the contact form. Tell us what you need and your budget.",
+    "Call " +
+      number +
+      ", WhatsApp us or use the contact form. Tell us what you need and your budget.",
   ],
   [
     "Do you take projects from outside Ahmedabad?",

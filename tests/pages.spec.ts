@@ -84,6 +84,11 @@ test("service actions choose the right enquiry and FAQ data matches the page", a
 
 test("the contact page saves an enquiry", async ({ page }) => {
   await page.goto("/contact");
+  await expect(page.locator(".contactList")).toContainText("70964 86515");
+  await expect(
+    page.locator('.contactList a[href="mailto:contact@skovento.com"]'),
+  ).toBeVisible();
+  await expect(page.locator(".contactList")).not.toContainText("Location");
   await page.getByLabel("Your name").fill("QA Contact Page");
   await page.getByLabel("Phone number").fill("+91 90000 00002");
   await page

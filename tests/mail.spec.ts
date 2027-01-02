@@ -33,7 +33,9 @@ test("an enquiry is emailed to every address and the dashboard can send a test",
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("QA <b>Mail</b>")).toBeVisible();
   await page.getByRole("button", { name: "Send test email" }).click();
-  await expect(page.getByRole("status")).toContainText("two@example.test");
+  await expect(page.locator(".alerts [role=status]")).toContainText(
+    "two@example.test",
+  );
   await expect.poll(inbox).toContain("Enquiry emails are working");
   await page.screenshot({ path: "qa-output/admin-mail.png" });
 });

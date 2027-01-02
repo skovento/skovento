@@ -1,5 +1,5 @@
-import { Globe2, MapPin, MessageCircle, Phone } from "lucide-react";
-import { chat, faq, phone } from "@/lib/content";
+import { Globe2, Mail, MessageCircle, Phone } from "lucide-react";
+import { chat, email, faq, number, phone } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Enquiry } from "../Enquiry";
 import { Faq, Steps } from "../Parts";
@@ -11,7 +11,9 @@ const page = {
   path: "/contact",
   title: "Contact Skovento | Web & Marketing Agency, Ahmedabad",
   description:
-    "Call or WhatsApp Skovento on 9104450552, or send the enquiry form to book a free consultation about your website, SEO, ads or social media.",
+    "Call or WhatsApp Skovento on " +
+    number +
+    ", email us or send the enquiry form to book a free consultation about your website, SEO, ads or social media.",
 };
 export const metadata = pageMetadata(page.path, page.title, page.description);
 
@@ -48,20 +50,20 @@ export default function ContactPage() {
                 <li>
                   <Phone />
                   <a href={"tel:" + phone}>
-                    <b>Call</b> +91 91044 50552
+                    <b>Call</b> +91 {number}
                   </a>
                 </li>
                 <li>
                   <MessageCircle />
                   <a href={chat}>
-                    <b>WhatsApp</b> +91 91044 50552
+                    <b>WhatsApp</b> +91 {number}
                   </a>
                 </li>
                 <li>
-                  <MapPin />
-                  <span>
-                    <b>Location</b> Ahmedabad, Gujarat, India
-                  </span>
+                  <Mail />
+                  <a href={"mailto:" + email}>
+                    <b>Email</b> {email}
+                  </a>
                 </li>
                 <li>
                   <Globe2 />

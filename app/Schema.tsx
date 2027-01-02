@@ -5,6 +5,7 @@ import {
   title,
   serviceGroups,
   phone,
+  email,
 } from "@/lib/content";
 import { plain } from "./Rich";
 
@@ -74,6 +75,7 @@ export function PageSchema({
       name: "Skovento",
       url: site + "/",
       telephone: phone,
+      email,
       image: site + "/social.png",
       address,
     },
@@ -122,6 +124,7 @@ export function Schema() {
       name: "Skovento",
       url: site + "/",
       telephone: phone,
+      email,
       description,
       logo: site + "/icon-512.png",
       image: site + "/social.png",

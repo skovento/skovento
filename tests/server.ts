@@ -68,6 +68,9 @@ export default async function setup(config: FullConfig) {
         SMTP_USER: "site@example.test",
         SMTP_PASS: "abcd efgh ijkl mnop",
         ENQUIRY_TO: "one@example.test, two@example.test",
+        // Set QA_TURSO_URL to run the same tests against a libSQL server.
+        TURSO_DATABASE_URL: process.env.QA_TURSO_URL ?? "",
+        TURSO_AUTH_TOKEN: process.env.QA_TURSO_TOKEN ?? "",
         SKOVENTO_DB_PATH: "qa-output/" + randomUUID() + ".sqlite",
       },
       stdio: "inherit",

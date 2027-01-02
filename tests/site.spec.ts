@@ -62,25 +62,31 @@ test("validated enquiry, protected dashboard, filtering, status and sign-out", a
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("QA Business Owner")).toBeVisible();
   await expect(page.getByText("Website development")).toBeVisible();
-  await page
-    .getByLabel("Status for QA Business Owner")
-    .selectOption("Qualified");
-  await Promise.all([
-    page.waitForResponse((r) => r.request().method() === "POST"),
-    page
-      .getByRole("article")
-      .filter({ hasText: "QA Business Owner" })
-      .getByRole("button", { name: "Save" })
-      .click(),
-  ]);
+  const lead = page.getByLabel("Status for QA Business Owner", { exact: true });
+  await lead.first().click();
+  await page.getByRole("option", { name: "Qualified" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Status for QA Business Owner")).toHaveValue(
-    "Qualified",
-  );
+  await expect(lead).toHaveText("Qualified");
+  // The list works from the keyboard and Escape leaves the value alone.
+  await lead.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(lead).toHaveText("Qualified");
+  await lead.click();
+  await page.screenshot({ path: "qa-output/admin-wide.png" });
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.screenshot({ path: "qa-output/admin.png" });
-  await page.getByLabel("Filter by status").selectOption("Won");
-  await page.getByRole("button", { name: "Search" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await page.screenshot({ path: "qa-output/admin.png", fullPage: true });
+  const filter = page.getByLabel("Filter by status", { exact: true });
+  await filter.click();
+  await page.getByRole("option", { name: /^Won/ }).click();
+  await expect(page).toHaveURL(/status=Won/);
   await expect(page.getByText("No matching enquiries.")).toBeVisible();
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Admin password")).toBeVisible();

@@ -1,4 +1,4 @@
-const version = "skovento-offline-v2";
+const version = "skovento-offline-v3";
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches

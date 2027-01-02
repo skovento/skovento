@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { site } from "./content";
+import { dial, whatsApp } from "./phone";
 import type { Lead } from "./store";
 
 const clean = (value?: string) => value?.trim() ?? "";
@@ -68,7 +69,6 @@ type Enquiry = Pick<
 
 /** `saved` is false when the dashboard could not store it, so this is the only copy. */
 export function sendLead(lead: Enquiry, saved: boolean) {
-  const digits = lead.phone.replace(/\D/g, "");
   const time =
     new Date(lead.created).toLocaleString("en-IN", {
       dateStyle: "medium",
@@ -86,9 +86,8 @@ export function sendLead(lead: Enquiry, saved: boolean) {
   const note = saved
     ? "Saved in the dashboard: " + site + "/admin"
     : "This enquiry could not be saved in the dashboard. Keep this email.";
-  // A ten-digit number is an Indian mobile number without its country code.
-  const chat = "https://wa.me/" + (digits.length === 10 ? "91" : "") + digits;
-  const call = "tel:" + lead.phone.replace(/[^+0-9]/g, "");
+  const chat = whatsApp(lead.phone);
+  const call = dial(lead.phone);
   return send(
     `New enquiry: ${lead.name.replace(/\s+/g, " ")}, ${lead.goal}`,
     rows.map(([name, value]) => name + ": " + value).join("\n") +
